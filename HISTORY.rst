@@ -6,6 +6,7 @@ Unreleased
 
 Bug fixes
 ^^^^^^^^^
+* Fixed ``is_level`` in ``clisops.utils.dataset_utils`` so non-vertical ``positive`` attributes (anything other than ``"up"`` or ``"down"``) are not misclassified as level coordinates.
 * Fixed ``check_lons`` decorator in the ``subset`` submodule so that ``DataArray`` longitudes are not downcasted to numpy arrays.
 
 v0.18.1 (2026-07-07)
