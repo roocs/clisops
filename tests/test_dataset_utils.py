@@ -1099,3 +1099,29 @@ def test_determine_grid_orientation():
     lon2D_swapped, lat2D_swapped = np.meshgrid(lon, lat, indexing="ij")  # 1D -> 2D, matrix indexing
     assert clidu._determine_grid_orientation(xr.DataArray(lon2D_swapped, dims=("nlon", "nlat"))) == "nlon_nlat"
     assert lon2D_swapped.shape == (5, 10)
+
+
+@pytest.mark.parametrize(
+    ("attrs", "expected"),
+    [
+        ({"positive": "up"}, True),
+        ({"positive": "down"}, True),
+        ({"axis": "Z"}, True),
+        ({"positive": "left"}, False),
+        ({"positive": ""}, False),
+        ({"positive": None}, False),
+        ({}, False),
+    ],
+)
+def test_is_level_positive_attribute(attrs, expected):
+    coord = xr.DataArray([1, 2], dims=("z",), attrs=attrs)
+    ds = xr.Dataset(coords={"z": ("z", [1, 2], attrs)})
+    assert clidu.is_level(coord) is expected
+    assert clidu.is_level(ds.coords["z"]) is expected
+
+
+def test_get_coord_type_non_vertical_positive_does_not_shadow_realization():
+    attrs = {"standard_name": "realization", "positive": "other"}
+    ds = xr.Dataset(coords={"realization": ("realization", [0, 1], attrs)})
+    assert clidu.is_level(ds.coords["realization"]) is False
+    assert clidu.get_coord_type(ds.coords["realization"]) == "realization"

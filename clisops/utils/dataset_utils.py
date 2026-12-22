@@ -232,7 +232,7 @@ def is_level(coord: xr.DataArray | xr.Dataset) -> bool:
         return True
 
     if hasattr(coord, "positive"):
-        if coord.attrs.get("positive", None) == "up" or "down":
+        if coord.attrs.get("positive", None) in ("up", "down"):
             return True
 
     if hasattr(coord, "axis"):
