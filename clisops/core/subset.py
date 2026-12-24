@@ -1281,6 +1281,9 @@ def subset_bbox(
     If the actual coordinate values are descending then this will be detected
     and your selection reversed before the data subset is returned.
 
+    On curvilinear grids the spatial extent is found before selecting dates, but only the
+    requested dates are masked. An unchunked file need not load data from the other dates.
+
     Examples
     --------
     .. code-block:: python
@@ -1295,6 +1298,8 @@ def subset_bbox(
     """
     lat = get_lat(da).name
     lon = get_lon(da).name
+
+    curvilinear = False
 
     # Rectilinear case (lat and lon are the 1D dimensions)
     if (lat in da.dims) or (lon in da.dims):
@@ -1361,7 +1366,25 @@ def subset_bbox(
                 "the area covered by the bounding box."
             )
 
-        # Recompute condition on cropped coordinates
+        curvilinear = True
+
+    else:
+        raise (
+            Exception(
+                f"{subset_bbox.__name__} requires input data with "
+                f'"lon" and "lat" dimensions, coordinates, or variables.'
+            )
+        )
+
+    if start_date or end_date:
+        da = subset_time(da, start_date=start_date, end_date=end_date)
+
+    elif time_values:
+        da = subset_time_by_values(da, time_values=time_values)
+
+    if curvilinear:
+        # Applying where to an unchunked file reads every retained time step.
+        # Keep the original spatial crop, but mask only the requested dates.
         if lat_bnds is not None:
             lat_cond = in_bounds(lat_b, da[lat])
 
@@ -1377,20 +1400,6 @@ def subset_bbox(
                     da[var] = da[var].where(lon_cond & lat_cond)
         else:
             da = da.where(lon_cond & lat_cond)
-
-    else:
-        raise (
-            Exception(
-                f"{subset_bbox.__name__} requires input data with "
-                f'"lon" and "lat" dimensions, coordinates, or variables.'
-            )
-        )
-
-    if start_date or end_date:
-        da = subset_time(da, start_date=start_date, end_date=end_date)
-
-    elif time_values:
-        da = subset_time_by_values(da, time_values=time_values)
 
     if first_level or last_level:
         da = subset_level(da, first_level=first_level, last_level=last_level)

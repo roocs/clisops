@@ -7,6 +7,7 @@ Unreleased
 Bug fixes
 ^^^^^^^^^
 * Fixed ``check_lons`` decorator in the ``subset`` submodule so that ``DataArray`` longitudes are not downcasted to numpy arrays.
+* Curvilinear bounding-box subsets now mask only the requested dates, avoiding a read of the entire time series from unchunked files (#523).
 
 v0.18.1 (2026-07-07)
 --------------------
