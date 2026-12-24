@@ -25,3 +25,4 @@ Contributors
 * Marco Braun <Braun.Marco@ouranos.ca> `@vindelico <https://github.com/vindelico>`_
 * Travis Logan <logan.travis@ouranos.ca> `@tlogan2000 <https://github.com/tlogan2000>`_
 * Juliette Lavoie <lavoie.juliette@ouranos.ca> `@juliettelavoie <https://github.com/juliettelavoie>`_
+* Bryce Muhlnickel <293286387+woahwhattheheck@users.noreply.github.com> `@woahwhattheheck <https://github.com/woahwhattheheck>`_
